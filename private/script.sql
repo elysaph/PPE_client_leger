@@ -2,7 +2,7 @@ CREATE DATABASE IF NOT EXISTS proxiprof;
 USE proxiprof;
 
 CREATE TABLE IF NOT EXISTS utilisateur (
-    id_utilisateur INT NOT NULL AUTO INCREMENT,
+    id_utilisateur INT NOT NULL AUTO_INCREMENT,
     enum_role VARCHAR(50),
     nom VARCHAR(50),
     prenom VARCHAR(50),
@@ -16,8 +16,10 @@ CREATE TABLE IF NOT EXISTS Professeur (
     id_utilisateur INT NOT NULL,
     bio BIGINT,
     tarif DECIMAL(15, 2),
-    latitude DECIMAL(15, 2),
-    adresse VARCHAR(50),
+    latitude DECIMAL(10, 7),
+    longitude DECIMAL(10, 7),
+    adresse VARCHAR(255),
+    code_postal VARCHAR(10),
     matiere VARCHAR(50),
     rayon INT,
     statut_validation VARCHAR(20),
@@ -145,4 +147,10 @@ CREATE TABLE IF NOT EXISTS recevoir (
         FOREIGN KEY (id_utilisateur) REFERENCES Professeur (id_utilisateur),
     CONSTRAINT fk_recevoir_avis
         FOREIGN KEY (id_avis) REFERENCES Avis (id_avis)
-)
+);
+
+ALTER TABLE Professeur
+    MODIFY COLUMN latitude DECIMAL(10, 7) NULL,
+    MODIFY COLUMN adresse VARCHAR(255) NULL,
+    ADD COLUMN IF NOT EXISTS longitude DECIMAL(10, 7) NULL,
+    ADD COLUMN IF NOT EXISTS code_postal VARCHAR(10) NULL;
