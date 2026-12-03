@@ -15,23 +15,7 @@ require dirname(__DIR__) . '/controller/accueil/accueil.php';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        html {
-            font-family: 'Roboto', Arial, sans-serif;
-        }
-
-        body {
-            margin: 0;
-            font-family: inherit;
-        }
-
-        button,
-        input,
-        select,
-        textarea {
-            font: inherit;
-        }
-    </style>
+    <link rel="stylesheet" href="../view/style.css">
 </head>
 
 <body>
