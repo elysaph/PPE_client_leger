@@ -369,6 +369,127 @@ textarea {
     line-height: 1.6;
 }
 
+.pp-signup-page {
+    max-width: 620px;
+    padding: 40px 0 72px;
+}
+
+.pp-signup-page,
+.pp-signup-page * {
+    box-sizing: border-box;
+}
+
+.pp-signup-page .form-card--account {
+    padding: 36px;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 16px 42px rgba(30, 55, 90, .1);
+}
+
+.pp-signup-page h1 {
+    margin: 0 0 26px;
+    color: #17243b;
+    font-size: clamp(1.6rem, 4vw, 2rem);
+    letter-spacing: -.035em;
+}
+
+.stacked-form--account {
+    display: grid;
+    gap: 18px;
+}
+
+.pp-signup-page .form-group {
+    display: grid;
+    gap: 8px;
+}
+
+.pp-signup-page .form-group label {
+    color: #17243b;
+    font-size: .92rem;
+    font-weight: 700;
+}
+
+.pp-signup-page .form-control {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #fff;
+    color: #17243b;
+    font: inherit;
+}
+
+.pp-signup-page .form-control:focus {
+    outline: 3px solid rgba(56, 103, 214, .18);
+    border-color: #3867d6;
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper .form-control {
+    padding-right: 88px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    padding: 4px;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: #244ba8;
+    cursor: pointer;
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.role-fields {
+    display: none;
+}
+
+.role-fields.is-visible {
+    display: grid;
+    gap: 18px;
+}
+
+.inscription-btn {
+    min-height: 48px;
+    border: 0;
+    border-radius: 9px;
+    background: #3867d6;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 750;
+    transition: background-color .15s ease;
+}
+
+.inscription-btn:hover {
+    background: #244ba8;
+}
+
+.inscription-btn:focus-visible,
+.password-toggle:focus-visible {
+    outline: 3px solid rgba(56, 103, 214, .35);
+    outline-offset: 3px;
+}
+
+.signup-login-prompt {
+    margin: 20px 0 0;
+    color: #64748b;
+    text-align: center;
+}
+
+.signup-login-prompt a {
+    color: #244ba8;
+    font-weight: 700;
+}
+
 @media (max-width: 760px) {
     .pp-search-layout {
         grid-template-columns: 1fr;
@@ -401,6 +522,14 @@ textarea {
         width: 100%;
         justify-content: space-between;
         gap: 12px;
+    }
+
+    .pp-signup-page {
+        padding: 24px 0 48px;
+    }
+
+    .pp-signup-page .form-card--account {
+        padding: 26px 20px;
     }
 
     .pp-hero {

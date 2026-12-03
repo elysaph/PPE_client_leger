@@ -40,7 +40,7 @@ natcasesort($subjects);
         'home' => 'index.php',
         'resources' => '../view/ressources/ressource.php',
         'login' => '../view/login/login.php',
-        'signup' => '../view/login/signin.php',
+        'signup' => 'index.php?page=inscription',
     ];
     require dirname(__DIR__) . '/commun/header.php';
     ?>

@@ -38,7 +38,7 @@ $headerLinks = [
   'home' => '../../public/index.php',
   'resources' => 'ressource.php',
   'login' => '../login/login.php',
-  'signup' => '../login/signin.php',
+  'signup' => '../../public/index.php?page=inscription',
 ];
 include __DIR__ . '/../commun/header.php';
 ?>

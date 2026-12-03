@@ -2,7 +2,7 @@
 
 Application web de mise en relation entre des élèves et des professeurs particuliers. Ce projet est réalisé dans le cadre d'un PPE de BTS SIO, option SLAM.
 
-> **État du projet :** la page d'accueil de recherche de professeurs et le schéma de base de données sont présents. Les espaces de connexion et les fonctionnalités de gestion (élèves, parents, professeurs et inscriptions) sont encore à développer : leurs fichiers existent dans l'arborescence, mais sont actuellement vides.
+> **État du projet :** la page d'accueil, le formulaire d'inscription et le schéma de base de données sont présents. La création effective d'un compte, l'authentification et les fonctionnalités de gestion restent à développer.
 
 ## Présentation
 
@@ -14,6 +14,8 @@ La page d'accueil actuellement implémentée permet de :
 - filtrer les profils par matière et par code postal ;
 - afficher sur une carte les professeurs disposant de coordonnées géographiques ;
 - visualiser les informations disponibles sur chaque profil.
+
+La page d'inscription est accessible à l'adresse `public/index.php?page=inscription`. Elle affiche le formulaire, mais son traitement côté serveur n'est pas encore implémenté.
 
 La carte repose sur **Leaflet** et les tuiles cartographiques d'**OpenStreetMap**. Les profils et leurs coordonnées proviennent de la base de données. Le projet ne contient pas encore de données de démonstration : après une installation neuve, il faut ajouter des professeurs en base pour voir des résultats.
 
@@ -40,7 +42,7 @@ view/             Vues PHP et feuille de style
 
 ### Rôle des fichiers principaux
 
-- `public/index.php` : point d'entrée de la page d'accueil. Il appelle le contrôleur, prépare le document HTML et inclut la vue.
+- `public/index.php` : point d'entrée de l'application. Il affiche la page d'accueil par défaut ou la vue d'inscription lorsque `page=inscription` est demandé.
 - `controller/accueil/accueil.php` : ouvre la connexion PDO, récupère les professeurs en base et transmet le résultat à la vue.
 - `view/accueil/accueil.php` : affiche les filtres, la carte et les profils. Le JavaScript de cette page met à jour les résultats et les marqueurs.
 - `view/style.css` : contient les styles de la page d'accueil et les règles générales de présentation.
@@ -52,10 +54,11 @@ view/             Vues PHP et feuille de style
 ```text
 Navigateur
     → public/index.php
-        → contrôleur d'accueil (lecture des professeurs)
-            → connexion PDO / base MySQL
-        → vue d'accueil (HTML et affichage des données)
-        → view/style.css
+        ├─ page=accueil (par défaut)
+        │   → contrôleur d'accueil → connexion PDO / base MySQL
+        │   → vue d'accueil
+        └─ page=inscription
+            → vue d'inscription
 ```
 
 Dans une architecture MVC plus complète, le contrôleur déléguerait les requêtes SQL à des fonctions du modèle, puis transmettrait les données à la vue. C'est une évolution possible du projet.
@@ -114,7 +117,7 @@ Il faut accéder au projet par Apache via `public/`, et non ouvrir directement u
 - La connexion à la base utilise PDO et active les exceptions en cas d'erreur.
 - La vue d'accueil échappe les valeurs affichées en HTML.
 - Les fichiers de connexion sont rangés dans `private/`. Avec la configuration XAMPP classique, où `htdocs` reste la racine web, ce dossier peut néanmoins être adressé par une URL : pour un déploiement, il faut configurer la racine web sur `public/` ou interdire explicitement l'accès HTTP à `private/`.
-- L'authentification, les autorisations par rôle et les opérations de gestion ne sont pas encore implémentées dans les fichiers actuellement vides.
+- Le formulaire d'inscription est affiché, mais sa soumission n'enregistre pas encore de compte. L'authentification, les autorisations par rôle et les opérations de gestion restent à implémenter.
 - Les identifiants par défaut de XAMPP sont destinés au développement local ; ils ne doivent pas être conservés pour une mise en production.
 - Google Fonts, Leaflet et les tuiles OpenStreetMap sont chargés depuis des services externes : leur affichage nécessite une connexion Internet.
 
