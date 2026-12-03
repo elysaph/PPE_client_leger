@@ -9,8 +9,12 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     mail VARCHAR(255),
     mdp VARCHAR(255),
     statut VARCHAR(50),
-    PRIMARY KEY (id_utilisateur)
+    PRIMARY KEY (id_utilisateur),
+    UNIQUE INDEX uq_utilisateur_mail (mail)
 );
+
+ALTER TABLE utilisateur
+    ADD UNIQUE INDEX IF NOT EXISTS uq_utilisateur_mail (mail);
 
 CREATE TABLE IF NOT EXISTS Professeur (
     id_utilisateur INT NOT NULL,
