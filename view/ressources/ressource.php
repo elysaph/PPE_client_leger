@@ -1,4 +1,10 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+  session_start();
+}
+
+$estProf = isset($_SESSION['role']) && $_SESSION['role'] === 'professeur';
+$h = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 
 $ressources = [
   ['id' => 1, 'titre' => 'Fiche : les fractions', 'matiere' => 'Mathématiques', 'niveau' => 'Primaire',
