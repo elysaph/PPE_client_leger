@@ -23,10 +23,25 @@ $liste = array_values(array_filter($ressources, fn($r) => $matiereChoisie === ''
 $idChoisi = (int) ($_GET['id'] ?? 0);
 $selection = $liste[0] ?? null;
 foreach ($liste as $r) { if ($r['id'] === $idChoisi) { $selection = $r; } }
-
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ressources pédagogiques | ProxiProf</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<?php
+$headerLinks = [
+  'home' => '../../public/index.php',
+  'resources' => 'ressource.php',
+  'login' => '../login/login.php',
+  'signup' => '../login/signin.php',
+];
 include __DIR__ . '/../commun/header.php';
 ?>
-<style><?php include __DIR__ . '/ressources.css'; ?></style>
 
 <div class="barre-haut">
   <?php if ($estProf): ?>
@@ -82,3 +97,5 @@ include __DIR__ . '/../commun/header.php';
 </main>
 
 <?php include __DIR__ . '/../commun/footer.php'; ?>
+</body>
+</html>

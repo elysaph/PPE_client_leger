@@ -35,10 +35,15 @@ natcasesort($subjects);
 ?>
 
 <div class="proxiprof-home">
-    <header class="pp-container pp-header">
-        <a class="pp-brand" href="#" aria-label="ProxiProf, accueil">Proxi<span>Prof</span></a>
-        <a class="pp-header-link" href="#recherche">Trouver un professeur <span aria-hidden="true">→</span></a>
-    </header>
+    <?php
+    $headerLinks = [
+        'home' => 'index.php',
+        'resources' => '../view/ressources/ressource.php',
+        'login' => '../view/login/login.php',
+        'signup' => '../view/login/signin.php',
+    ];
+    require dirname(__DIR__) . '/commun/header.php';
+    ?>
 
     <main>
         <section class="pp-container pp-hero">
