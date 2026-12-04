@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-
-=======
 <?php
 
 declare(strict_types=1);
@@ -35,4 +32,3 @@ session_destroy();
 
 header('Location: index.php?page=accueil');
 exit;
->>>>>>> 3623c4d891b04713b1fde528dfa80df390b095f5

@@ -12,8 +12,6 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     PRIMARY KEY (id_utilisateur)
 );
 
-
-
 CREATE TABLE IF NOT EXISTS Professeur (
     id_utilisateur INT NOT NULL,
     bio TEXT,
