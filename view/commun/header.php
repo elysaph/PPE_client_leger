@@ -19,8 +19,8 @@ $documentTitle = isset($pageTitle) && is_string($pageTitle) ? $pageTitle : 'Prox
     <header class="pp-container pp-header">
         <a class="pp-brand" href="index.php?page=accueil" aria-label="ProxiProf, accueil">Proxi<span>Prof</span></a>
         <nav class="pp-nav" aria-label="Navigation principale">
-            <a class="btn inscription-btn pp-header-link" href="index.php?page=accueil">Accueil</a>
-            <a class="btn inscription-btn pp-header-link" href="index.php?page=connexion">Se connecter</a>
-            <a class="btn inscription-btn pp-header-link" href="index.php?page=inscription">S'inscrire</a>
+            <a class="pp-header-link" href="index.php?page=ressources">Ressources</a>
+            <a class="pp-header-link" href="index.php?page=connexion">Connexion</a>
+            <a class="pp-header-cta" href="index.php?page=inscription">Inscription</a>
         </nav>
     </header>

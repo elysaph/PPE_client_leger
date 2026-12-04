@@ -33,6 +33,11 @@ switch ($requestedPage) {
         $pageView = $projectRoot . '/view/inscriptions/inscriptions.php';
         break;
 
+    case 'ressources':
+        $pageTitle = 'Ressources';
+        $pageView = $projectRoot . '/view/ressources/ressource.php';
+        break;
+
     case 'connexion':
         $pageTitle = 'Connexion';
         require $projectRoot . '/controller/login/login.php';
