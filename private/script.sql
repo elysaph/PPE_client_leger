@@ -3,14 +3,16 @@ USE proxiprof;
 
 CREATE TABLE IF NOT EXISTS utilisateur (
     id_utilisateur INT NOT NULL AUTO_INCREMENT,
-    enum_role VARCHAR(50) NOT NULL,
-    nom VARCHAR(50) NOT NULL,
-    prenom VARCHAR(50) NOT NULL,
-    mail VARCHAR(255) NOT NULL,
-    mdp VARCHAR(255) NOT NULL,
-    statut VARCHAR(50) NOT NULL,
+    enum_role VARCHAR(50),
+    nom VARCHAR(50),
+    prenom VARCHAR(50),
+    mail VARCHAR(255),
+    mdp VARCHAR(255),
+    statut VARCHAR(50),
     PRIMARY KEY (id_utilisateur)
 );
+
+
 
 CREATE TABLE IF NOT EXISTS Professeur (
     id_utilisateur INT NOT NULL,
@@ -155,3 +157,6 @@ ALTER TABLE Professeur
     MODIFY COLUMN adresse VARCHAR(255) NULL,
     ADD COLUMN IF NOT EXISTS longitude DECIMAL(10, 7) NULL,
     ADD COLUMN IF NOT EXISTS code_postal VARCHAR(10) NULL;
+
+ALTER TABLE utilisateur
+    ADD UNIQUE INDEX IF NOT EXISTS uq_utilisateur_mail (mail);

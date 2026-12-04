@@ -1,10 +1,31 @@
-html {
+:root {
+    --ink: #17243b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --brand: #3867d6;
+    --brand-dark: #244ba8;
+    --brand-soft: #edf3ff;
+    --surface: #fff;
+    --surface-muted: #f2f6ff;
+    --focus-ring: rgba(56, 103, 214, .18);
     font-family: 'Roboto', Arial, sans-serif;
+    color: var(--ink);
+    background: var(--surface);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
 body {
+    min-height: 100vh;
     margin: 0;
     font-family: inherit;
+    color: var(--ink);
+    line-height: 1.5;
 }
 
 button,
@@ -15,18 +36,9 @@ textarea {
 }
 
 .proxiprof-home {
-    --ink: #17243b;
-    --muted: #64748b;
-    --line: #e2e8f0;
-    --brand: #3867d6;
-    --brand-dark: #244ba8;
     color: var(--ink);
     font-family: inherit;
     padding: 0 0 64px;
-}
-
-.proxiprof-home * {
-    box-sizing: border-box;
 }
 
 .pp-container {
@@ -43,7 +55,7 @@ textarea {
 }
 
 .pp-brand {
-    color: #17243b;
+    color: var(--ink);
     font-size: 1.35rem;
     font-weight: 850;
     text-decoration: none;
@@ -51,47 +63,56 @@ textarea {
 }
 
 .pp-brand span {
-    color: #3867d6;
+    color: var(--brand);
 }
 
-.pp-header-nav {
+.pp-nav {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 1.25rem;
 }
 
-.pp-nav-link {
-    color: #244ba8;
+.pp-header-link {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 15px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--brand-dark);
     font-weight: 700;
     text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
 
-.pp-nav-link:hover {
-    color: #17243b;
-    text-decoration: underline;
-    text-underline-offset: 4px;
+.pp-header-link:hover {
+    border-color: var(--brand);
+    background: var(--surface-muted);
+    color: var(--ink);
 }
 
-.pp-nav-signup {
+.pp-header-cta {
     display: inline-flex;
     min-height: 42px;
     align-items: center;
     justify-content: center;
     padding: 0 17px;
     border-radius: 9px;
-    background: #3867d6;
+    background: var(--brand);
     color: #fff;
     font-weight: 700;
     text-decoration: none;
     transition: background-color .15s ease;
 }
 
-.pp-nav-signup:hover {
-    background: #244ba8;
+.pp-header-cta:hover {
+    background: var(--brand-dark);
 }
 
 .pp-brand:focus-visible,
-.pp-header-nav a:focus-visible {
+.pp-nav a:focus-visible {
     outline: 3px solid rgba(56, 103, 214, .35);
     outline-offset: 3px;
 }
@@ -136,7 +157,7 @@ textarea {
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: 18px;
-    background: #fff;
+    background: var(--surface);
     box-shadow: 0 12px 35px rgba(30, 55, 90, .07);
 }
 
@@ -174,7 +195,7 @@ textarea {
     width: 100%;
     min-height: 46px;
     padding: 10px 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--line-strong);
     border-radius: 9px;
     background: #fff;
     color: var(--ink);
@@ -183,16 +204,16 @@ textarea {
 
 .pp-field input:focus,
 .pp-field select:focus {
-    outline: 3px solid rgba(56, 103, 214, .18);
+    outline: 3px solid var(--focus-ring);
     border-color: var(--brand);
 }
 
 .pp-reset {
     width: 100%;
     min-height: 44px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--line-strong);
     border-radius: 9px;
-    background: #fff;
+    background: var(--surface);
     color: var(--ink);
     cursor: pointer;
     font: inherit;
@@ -229,7 +250,7 @@ textarea {
     flex: 0 0 auto;
     padding: 7px 11px;
     border-radius: 999px;
-    background: #edf3ff;
+    background: var(--brand-soft);
     color: var(--brand-dark);
     font-size: .82rem;
     font-weight: 800;
@@ -320,7 +341,7 @@ textarea {
 .pp-no-results {
     display: none;
     padding: 24px;
-    border: 1px dashed #cbd5e1;
+    border: 1px dashed var(--line-strong);
     border-radius: 12px;
     color: var(--muted);
     text-align: center;
@@ -334,7 +355,7 @@ textarea {
     margin-top: 58px;
     padding: 38px;
     border-radius: 20px;
-    background: #f2f6ff;
+    background: var(--surface-muted);
 }
 
 .pp-features-intro {
@@ -374,22 +395,17 @@ textarea {
     padding: 40px 0 72px;
 }
 
-.pp-signup-page,
-.pp-signup-page * {
-    box-sizing: border-box;
-}
-
 .pp-signup-page .form-card--account {
     padding: 36px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--line);
     border-radius: 18px;
-    background: #fff;
+    background: var(--surface);
     box-shadow: 0 16px 42px rgba(30, 55, 90, .1);
 }
 
 .pp-signup-page h1 {
     margin: 0 0 26px;
-    color: #17243b;
+    color: var(--ink);
     font-size: clamp(1.6rem, 4vw, 2rem);
     letter-spacing: -.035em;
 }
@@ -405,7 +421,7 @@ textarea {
 }
 
 .pp-signup-page .form-group label {
-    color: #17243b;
+    color: var(--ink);
     font-size: .92rem;
     font-weight: 700;
 }
@@ -414,16 +430,16 @@ textarea {
     width: 100%;
     min-height: 46px;
     padding: 10px 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--line-strong);
     border-radius: 9px;
-    background: #fff;
-    color: #17243b;
+    background: var(--surface);
+    color: var(--ink);
     font: inherit;
 }
 
 .pp-signup-page .form-control:focus {
-    outline: 3px solid rgba(56, 103, 214, .18);
-    border-color: #3867d6;
+    outline: 3px solid var(--focus-ring);
+    border-color: var(--brand);
 }
 
 .password-wrapper {
@@ -442,7 +458,7 @@ textarea {
     transform: translateY(-50%);
     border: 0;
     background: transparent;
-    color: #244ba8;
+    color: var(--brand-dark);
     cursor: pointer;
     font-size: .82rem;
     font-weight: 700;
@@ -458,19 +474,24 @@ textarea {
 }
 
 .inscription-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-height: 48px;
+    padding: 0 16px;
     border: 0;
     border-radius: 9px;
-    background: #3867d6;
+    background: var(--brand);
     color: #fff;
     cursor: pointer;
     font: inherit;
     font-weight: 750;
+    text-decoration: none;
     transition: background-color .15s ease;
 }
 
 .inscription-btn:hover {
-    background: #244ba8;
+    background: var(--brand-dark);
 }
 
 .inscription-btn:focus-visible,
@@ -481,16 +502,177 @@ textarea {
 
 .signup-login-prompt {
     margin: 20px 0 0;
-    color: #64748b;
+    color: var(--muted);
     text-align: center;
 }
 
 .signup-login-prompt a {
-    color: #244ba8;
+    color: var(--brand-dark);
     font-weight: 700;
 }
 
+.barre-haut {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.profil {
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.page-ressources {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 0 64px;
+}
+
+.page-ressources .cadre {
+    padding: clamp(20px, 4vw, 36px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 16px 42px rgba(30, 55, 90, .08);
+}
+
+.page-ressources h1 {
+    margin: 0 0 24px;
+    font-size: clamp(1.6rem, 4vw, 2rem);
+    letter-spacing: -.035em;
+}
+
+.colonnes {
+    display: grid;
+    grid-template-columns: minmax(220px, .8fr) 1px minmax(0, 1.4fr);
+    gap: 24px;
+    align-items: stretch;
+}
+
+.liste {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+}
+
+.liste form {
+    margin-bottom: 4px;
+}
+
+.liste select {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+}
+
+.liste select:focus,
+.page-ressources a:focus-visible,
+.bouton-gris:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.carte {
+    display: grid;
+    gap: 5px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.carte:hover,
+.carte.actif {
+    border-color: var(--brand);
+    background: var(--surface-muted);
+}
+
+.carte span,
+.meta {
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1.55;
+}
+
+.separateur {
+    background: var(--line);
+}
+
+.detail {
+    align-self: start;
+    padding: 8px 0;
+}
+
+.detail h2 {
+    margin: 0 0 12px;
+    font-size: 1.4rem;
+}
+
+.detail p {
+    line-height: 1.65;
+}
+
+.bouton-gris {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.bouton-gris:hover {
+    border-color: var(--brand);
+    background: var(--surface-muted);
+}
+
+.telecharger {
+    margin-top: 8px;
+}
+
+.note {
+    margin: 24px 0 0;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
 @media (max-width: 760px) {
+    .pp-header {
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .pp-nav {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: .75rem;
+    }
+
+    .colonnes {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .separateur {
+        height: 1px;
+    }
+
     .pp-search-layout {
         grid-template-columns: 1fr;
     }
@@ -518,14 +700,12 @@ textarea {
         padding: 17px 0;
     }
 
-    .pp-header-nav {
-        width: 100%;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
     .pp-signup-page {
         padding: 24px 0 48px;
+    }
+
+    .page-ressources {
+        padding: 12px 0 48px;
     }
 
     .pp-signup-page .form-card--account {

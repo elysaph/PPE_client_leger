@@ -35,16 +35,6 @@ natcasesort($subjects);
 ?>
 
 <div class="proxiprof-home">
-    <?php
-    $headerLinks = [
-        'home' => 'index.php',
-        'resources' => '../view/ressources/ressource.php',
-        'login' => '../view/login/login.php',
-        'signup' => 'index.php?page=inscription',
-    ];
-    require dirname(__DIR__) . '/commun/header.php';
-    ?>
-
     <main>
         <section class="pp-container pp-hero">
             <span class="pp-eyebrow">Le bon accompagnement, près de chez vous</span>
