@@ -3,24 +3,23 @@ USE proxiprof;
 
 CREATE TABLE IF NOT EXISTS utilisateur (
     id_utilisateur INT NOT NULL AUTO_INCREMENT,
-    enum_role VARCHAR(50),
-    nom VARCHAR(50),
-    prenom VARCHAR(50),
-    mail VARCHAR(255),
-    mdp VARCHAR(255),
-    statut VARCHAR(50),
+    enum_role VARCHAR(50) NOT NULL,
+    nom VARCHAR(50) NOT NULL,
+    prenom VARCHAR(50) NOT NULL,
+    mail VARCHAR(255) NOT NULL,
+    mdp VARCHAR(255) NOT NULL,
+    statut VARCHAR(50) NOT NULL,
     PRIMARY KEY (id_utilisateur)
 );
 
 CREATE TABLE IF NOT EXISTS Professeur (
     id_utilisateur INT NOT NULL,
-    bio BIGINT,
+    bio TEXT,
     tarif DECIMAL(15, 2),
     latitude DECIMAL(10, 7),
     longitude DECIMAL(10, 7),
     adresse VARCHAR(255),
     code_postal VARCHAR(10),
-    matiere VARCHAR(50),
     rayon INT,
     statut_validation VARCHAR(20),
     PRIMARY KEY (id_utilisateur),
@@ -28,23 +27,33 @@ CREATE TABLE IF NOT EXISTS Professeur (
         FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id_utilisateur)
 );
 
+CREATE TABLE IF NOT EXISTS Parent (
+    id_utilisateur INT NOT NULL,
+    profession VARCHAR(50),
+    PRIMARY KEY (id_utilisateur),
+    CONSTRAINT fk_parent_utilisateur
+        FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id_utilisateur));
+
 CREATE TABLE IF NOT EXISTS Enfant (
     id_utilisateur INT NOT NULL,
+    id_parent INT NOT NULL,
     tranche_age VARCHAR(20),
     niveau VARCHAR(50),
     PRIMARY KEY (id_utilisateur),
     CONSTRAINT fk_enfant_utilisateur
-        FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id_utilisateur)
+        FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id_utilisateur),
+    CONSTRAINT fk_enfant_parent
+        FOREIGN KEY (id_parent) REFERENCES Parent (id_utilisateur)
 );
 
 CREATE TABLE IF NOT EXISTS Matiere (
-    id_matiere INT NOT NULL,
-    libelle VARCHAR(50),
+    id_matiere INT NOT NULL AUTO_INCREMENT,
+    libelle VARCHAR(50) NOT NULL,
     PRIMARY KEY (id_matiere)
 );
 
 CREATE TABLE IF NOT EXISTS Disponibilite (
-    id_dispo INT NOT NULL,
+    id_dispo INT NOT NULL AUTO_INCREMENT,
     jours VARCHAR(10),
     heure_debut TIME,
     heure_fin TIME,
@@ -55,7 +64,7 @@ CREATE TABLE IF NOT EXISTS Disponibilite (
 );
 
 CREATE TABLE IF NOT EXISTS Ressource (
-    id_ressource INT NOT NULL,
+    id_ressource INT NOT NULL AUTO_INCREMENT,
     titre VARCHAR(100),
     fichier VARCHAR(255),
     date_depot DATE,
@@ -66,36 +75,28 @@ CREATE TABLE IF NOT EXISTS Ressource (
 );
 
 CREATE TABLE IF NOT EXISTS Seance (
-    id_seance INT NOT NULL,
+    id_seance INT NOT NULL AUTO_INCREMENT,
     statut VARCHAR(20),
-    date_debut DATE,
-    date_fin DATE,
+    date_debut DATETIME,
+    date_fin DATETIME,
     id_utilisateur INT NOT NULL,
     id_utilisateur_1 INT NOT NULL,
     PRIMARY KEY (id_seance),
     CONSTRAINT fk_seance_enfant
         FOREIGN KEY (id_utilisateur) REFERENCES Enfant (id_utilisateur),
     CONSTRAINT fk_seance_professeur
-        FOREIGN KEY (id_utilisateur_1) REFERENCES Professeur (id_utilisateur)
-);
-
-CREATE TABLE IF NOT EXISTS Parent (
-    id_utilisateur INT NOT NULL,
-    profession VARCHAR(50),
-    PRIMARY KEY (id_utilisateur),
-    CONSTRAINT fk_parent_utilisateur
-        FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id_utilisateur)
-);
+        FOREIGN KEY (id_utilisateur_1) REFERENCES Professeur (id_utilisateur));
 
 CREATE TABLE IF NOT EXISTS Avis (
-    id_avis INT NOT NULL,
+    id_avis INT NOT NULL AUTO_INCREMENT,
     note INT,
     commentaire TEXT,
     date_avis DATE,
     id_utilisateur INT NOT NULL,
     PRIMARY KEY (id_avis),
     CONSTRAINT fk_avis_parent
-        FOREIGN KEY (id_utilisateur) REFERENCES Parent (id_utilisateur)
+        FOREIGN KEY (id_utilisateur) REFERENCES Parent (id_utilisateur),
+    CONSTRAINT ck_avis_note CHECK (note BETWEEN 1 AND 5)
 );
 
 CREATE TABLE IF NOT EXISTS Collaborer (

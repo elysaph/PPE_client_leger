@@ -8,7 +8,7 @@ $query = $bdd->query(
     'SELECT utilisateur.id_utilisateur AS id,
             utilisateur.nom,
             utilisateur.prenom,
-            Professeur.matiere,
+            Matiere.libelle AS matiere,
             Professeur.adresse,
             Professeur.code_postal,
             Professeur.tarif,
@@ -16,6 +16,8 @@ $query = $bdd->query(
             Professeur.longitude
      FROM Professeur
      INNER JOIN utilisateur ON utilisateur.id_utilisateur = Professeur.id_utilisateur
+     LEFT JOIN Enseigner ON Enseigner.id_utilisateur = Professeur.id_utilisateur
+     LEFT JOIN Matiere ON Matiere.id_matiere = Enseigner.id_matiere
      ORDER BY utilisateur.nom, utilisateur.prenom'
 );
 

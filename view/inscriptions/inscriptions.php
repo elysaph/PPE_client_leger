@@ -12,6 +12,12 @@ require __DIR__ . '/../commun/header.php';
     <section class="cu-card form-card form-card--account" aria-labelledby="signup-title">
         <h1 id="signup-title">Créer un compte</h1>
 
+        <?php if (isset($erreurInscription)): ?>
+            <p role="alert"><?php echo htmlspecialchars($erreurInscription, ENT_QUOTES, 'UTF-8'); ?></p>
+        <?php elseif (($_GET['inscription'] ?? '') === 'ok'): ?>
+            <p role="status">Ton compte a été créé avec succès.</p>
+        <?php endif; ?>
+
         <form class="stacked-form stacked-form--account" action="index.php?page=inscription" method="POST">
             <div class="form-group">
                 <label for="nom">Nom</label>

@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
-$page = $_GET['page'] ?? 'accueil';
+$page = isset($_GET['page']) && is_string($_GET['page']) ? $_GET['page'] : 'accueil';
 $isInscriptionPage = $page === 'inscription';
+
+if ($isInscriptionPage && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    require dirname(__DIR__) . '/controller/inscriptions/ajouterInscription.php';
+}
 
 if (!$isInscriptionPage) {
     require dirname(__DIR__) . '/controller/accueil/accueil.php';
