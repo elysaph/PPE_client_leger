@@ -1,15 +1,26 @@
 <?php
-$escapeHeaderUrl = static function (string $url): string {
-    return htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
-};
+$documentTitle = isset($pageTitle) && is_string($pageTitle) ? $pageTitle : 'ProxiProf';
 ?>
-<header class="pp-container pp-header">
-    <a class="pp-brand" href="<?php echo $escapeHeaderUrl($headerLinks['home']); ?>" aria-label="ProxiProf, accueil">
-        Proxi<span>Prof</span>
-    </a>
-    <nav class="pp-header-nav" aria-label="Navigation principale">
-        <a class="pp-nav-link" href="<?php echo $escapeHeaderUrl($headerLinks['resources']); ?>">Ressources</a>
-        <a class="pp-nav-link" href="<?php echo $escapeHeaderUrl($headerLinks['login']); ?>">Connexion</a>
-        <a class="pp-nav-signup" href="<?php echo $escapeHeaderUrl($headerLinks['signup']); ?>">Inscription</a>
-    </nav>
-</header>
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Trouvez un professeur particulier près de chez vous avec ProxiProf.">
+    <title><?php echo htmlspecialchars($documentTitle, ENT_QUOTES, 'UTF-8'); ?> - ProxiProf</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../view/style.css">
+</head>
+
+<body>
+    <header class="pp-container pp-header">
+        <a class="pp-brand" href="index.php?page=accueil" aria-label="ProxiProf, accueil">Proxi<span>Prof</span></a>
+        <nav class="pp-nav" aria-label="Navigation principale">
+            <a class="btn inscription-btn pp-header-link" href="index.php?page=accueil">Accueil</a>
+            <a class="btn inscription-btn pp-header-link" href="index.php?page=connexion">Se connecter</a>
+            <a class="btn inscription-btn pp-header-link" href="index.php?page=inscription">S'inscrire</a>
+        </nav>
+    </header>
