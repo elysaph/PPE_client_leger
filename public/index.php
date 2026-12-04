@@ -27,6 +27,12 @@ switch ($requestedPage) {
         }
         break;
 
+    case 'annuaire':
+        $pageTitle = 'Accueil';
+        require $projectRoot . '/controller/accueil/accueil.php';
+        $pageView = $projectRoot . '/view/accueil/accueil.php';
+        break;
+
     case 'inscription':
         $pageTitle = 'Inscription';
         require $projectRoot . '/controller/inscriptions/inscription.php';

@@ -13,8 +13,7 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     UNIQUE INDEX uq_utilisateur_mail (mail)
 );
 
-ALTER TABLE utilisateur
-    ADD UNIQUE INDEX IF NOT EXISTS uq_utilisateur_mail (mail);
+
 
 CREATE TABLE IF NOT EXISTS Professeur (
     id_utilisateur INT NOT NULL,
@@ -158,3 +157,6 @@ ALTER TABLE Professeur
     MODIFY COLUMN adresse VARCHAR(255) NULL,
     ADD COLUMN IF NOT EXISTS longitude DECIMAL(10, 7) NULL,
     ADD COLUMN IF NOT EXISTS code_postal VARCHAR(10) NULL;
+
+ALTER TABLE utilisateur
+    ADD UNIQUE INDEX IF NOT EXISTS uq_utilisateur_mail (mail);
