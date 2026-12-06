@@ -14,7 +14,7 @@ class Enfant
         $niveau,
         $prenom = '',
         $nom = ''
-    ) 
+    )
     {
         $this->id_utilisateur = $id_utilisateur;
         $this->tranche_age = $tranche_age;

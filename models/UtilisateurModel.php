@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/GeocodagePostal.php';
+
 class UtilisateurModel
 {
     public function __construct(private PDO $bdd)
@@ -10,7 +12,7 @@ class UtilisateurModel
     }
 
     /**
-     * @param array{profession?: string, adresse?: string, matiere?: string, tarif?: string} $donneesSpecifiques
+     * @param array{profession?: string, code_postal?: string, matiere?: string, tarif?: string} $donneesSpecifiques
      */
     public function ajouterUtilisateur(string $prenom, string $nom, string $mail, string $mdp, string $role, array $donneesSpecifiques
     ): int {
@@ -21,9 +23,21 @@ class UtilisateurModel
         if ($role === 'parent') {
             $profession = $donneesSpecifiques['profession'] ?? null;
         } else {
-            $adresse = $donneesSpecifiques['adresse'] ?? null;
+            $codePostal = $donneesSpecifiques['code_postal'] ?? '';
             $matiere = $donneesSpecifiques['matiere'] ?? null;
             $tarif = $donneesSpecifiques['tarif'] ?? null;
+            $requeteMatiere = $this->bdd->prepare(
+                'SELECT id_matiere
+                 FROM Matiere
+                 WHERE libelle = :libelle
+                 LIMIT 1'
+            );
+            $requeteMatiere->execute(['libelle' => $matiere]);
+            $idMatiere = $requeteMatiere->fetchColumn();
+            if ($idMatiere === false) {
+                throw new InvalidArgumentException('Choisissez une matière dans la liste proposée.');
+            }
+            $coordonnees = (new GeocodagePostal($this->bdd))->obtenirCoordonnees($codePostal);
         }
 
         $this->bdd->beginTransaction();
@@ -55,33 +69,18 @@ class UtilisateurModel
             } else {
                 $requeteProfesseur = $this->bdd->prepare(
                     'INSERT INTO Professeur
-                        (id_utilisateur, adresse, tarif, statut_validation)
+                        (id_utilisateur, code_postal, latitude, longitude, tarif, statut_validation)
                      VALUES
-                        (:id, :adresse, :tarif, :statut_validation)'
+                        (:id, :code_postal, :latitude, :longitude, :tarif, :statut_validation)'
                 );
                 $requeteProfesseur->execute([
                     'id' => $idUtilisateur,
-                    'adresse' => $adresse,
+                    'code_postal' => $codePostal,
+                    'latitude' => $coordonnees['latitude'],
+                    'longitude' => $coordonnees['longitude'],
                     'tarif' => $tarif,
                     'statut_validation' => 'en_attente',
                 ]);
-
-                $requeteMatiere = $this->bdd->prepare(
-                    'SELECT id_matiere
-                     FROM Matiere
-                     WHERE libelle = :libelle
-                     LIMIT 1'
-                );
-                $requeteMatiere->execute(['libelle' => $matiere]);
-                $idMatiere = $requeteMatiere->fetchColumn();
-
-                if ($idMatiere === false) {
-                    $requeteMatiere = $this->bdd->prepare(
-                        'INSERT INTO Matiere (libelle) VALUES (:libelle)'
-                    );
-                    $requeteMatiere->execute(['libelle' => $matiere]);
-                    $idMatiere = $this->bdd->lastInsertId();
-                }
 
                 $requeteEnseigner = $this->bdd->prepare(
                     'INSERT INTO Enseigner (id_utilisateur, id_matiere)
@@ -104,6 +103,37 @@ class UtilisateurModel
             throw $exception;
         }
     }
+
+    public function modifierLocalisationProfesseur(int $idProfesseur, string $codePostal): void
+    {
+        if ($idProfesseur <= 0) {
+            throw new InvalidArgumentException('L’identifiant du professeur est invalide.');
+        }
+
+        $requeteProfesseur = $this->bdd->prepare(
+            'SELECT 1 FROM Professeur WHERE id_utilisateur = :id_professeur'
+        );
+        $requeteProfesseur->execute(['id_professeur' => $idProfesseur]);
+        if ($requeteProfesseur->fetchColumn() === false) {
+            throw new InvalidArgumentException('Le profil professeur est introuvable.');
+        }
+
+        $coordonnees = (new GeocodagePostal($this->bdd))->obtenirCoordonnees($codePostal);
+        $requete = $this->bdd->prepare(
+            'UPDATE Professeur
+             SET code_postal = :code_postal,
+                 latitude = :latitude,
+                 longitude = :longitude
+             WHERE id_utilisateur = :id_professeur'
+        );
+        $requete->execute([
+            'code_postal' => preg_replace('/\s+/', '', trim($codePostal)),
+            'latitude' => $coordonnees['latitude'],
+            'longitude' => $coordonnees['longitude'],
+            'id_professeur' => $idProfesseur,
+        ]);
+    }
+
     public function checklogin(string $email, string $mdp): array|false
     {
         $requete = $this->bdd->prepare(

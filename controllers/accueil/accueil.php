@@ -9,7 +9,6 @@ $query = $bdd->query(
             utilisateur.nom,
             utilisateur.prenom,
             Matiere.libelle AS matiere,
-            Professeur.adresse,
             Professeur.code_postal,
             Professeur.tarif,
             Professeur.latitude,
@@ -18,6 +17,7 @@ $query = $bdd->query(
      INNER JOIN utilisateur ON utilisateur.id_utilisateur = Professeur.id_utilisateur
      LEFT JOIN Enseigner ON Enseigner.id_utilisateur = Professeur.id_utilisateur
      LEFT JOIN Matiere ON Matiere.id_matiere = Enseigner.id_matiere
+     WHERE Professeur.statut_validation = \'approuve\'
      ORDER BY utilisateur.nom, utilisateur.prenom'
 );
 

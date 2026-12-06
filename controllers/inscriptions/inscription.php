@@ -47,13 +47,13 @@ class InscriptionController
         } else {
             $tarif = $this->getPostString('tarif');
             $donneesSpecifiques = [
-                'adresse' => $this->getPostString('adresse'),
+                'code_postal' => $this->getPostString('code_postal'),
                 'matiere' => $this->getPostString('matiere'),
                 'tarif' => $tarif,
             ];
 
             if (
-                $donneesSpecifiques['adresse'] === ''
+                preg_match('/\A\d{5}\z/', $donneesSpecifiques['code_postal']) !== 1
                 || $donneesSpecifiques['matiere'] === ''
                 || !is_numeric($tarif)
                 || (float) $tarif < 0
@@ -71,6 +71,10 @@ class InscriptionController
                 $role,
                 $donneesSpecifiques
             );
+        } catch (GeocodageException $exception) {
+            $this->redirectWithError($exception->getMessage());
+        } catch (InvalidArgumentException $exception) {
+            $this->redirectWithError($exception->getMessage());
         } catch (PDOException $exception) {
             $isDuplicateEmail = $exception->getCode() === '23000'
                 && isset($exception->errorInfo[1])

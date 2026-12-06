@@ -18,6 +18,7 @@ $echapper = static function ($valeur): string {
             action="index.php?page=modifier-enfant"
             method="POST"
         >
+            <input type="hidden" name="csrf_token" value="<?= $echapper($csrfToken) ?>">
             <input type="hidden" name="action" value="modifier">
             <input
                 type="hidden"

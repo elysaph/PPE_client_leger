@@ -1,8 +1,8 @@
 # ProxiProf
 
-Application web de mise en relation entre des élèves et des professeurs particuliers. Ce projet est réalisé dans le cadre d'un PPE de BTS SIO, option SLAM.
+Application web de mise en relation entre des élèves et des professeurs particuliers. Ce projet constitue le projet final de BTS SIO, option SLAM.
 
-> **État du projet :** la page d'accueil, le formulaire d'inscription et le schéma de base de données sont présents. La création effective d'un compte, l'authentification et les fonctionnalités de gestion restent à développer.
+> **État du projet :** l'application comprend l'inscription et la connexion, des espaces par rôle, la gestion des enfants, les demandes de séance, les conversations privées après acceptation, des notifications et le dépôt de ressources avec validation par un administrateur.
 
 ## Présentation
 
@@ -15,9 +15,29 @@ La page d'accueil actuellement implémentée permet de :
 - afficher sur une carte les professeurs disposant de coordonnées géographiques ;
 - visualiser les informations disponibles sur chaque profil.
 
-La page d'inscription est accessible à l'adresse `public/index.php?page=inscription`. Elle affiche le formulaire, mais son traitement côté serveur n'est pas encore implémenté.
+Les pages sont servies par `public/index.php`. Les ressources approuvées sont accessibles depuis `?page=ressources`; les professeurs peuvent déposer un PDF qui reste en attente jusqu'à la validation d'un administrateur.
 
 La carte repose sur **Leaflet** et les tuiles cartographiques d'**OpenStreetMap**. Les profils et leurs coordonnées proviennent de la base de données. Le projet ne contient pas encore de données de démonstration : après une installation neuve, il faut ajouter des professeurs en base pour voir des résultats.
+
+## Fonctionnement du site
+
+ProxiProf facilite la recherche d'un professeur particulier en réunissant les profils, les matières enseignées et les informations de localisation dans une même interface. L'application distingue les accès selon le rôle du compte afin que chaque utilisateur retrouve les fonctions qui le concernent.
+
+| Profil | Fonctions principales |
+| --- | --- |
+| Visiteur | Parcourir les profils approuvés, filtrer par matière ou code postal et consulter les ressources publiées. |
+| Parent | Créer et gérer les profils de ses enfants, demander une séance à un professeur approuvé, suivre les notifications et échanger avec lui après acceptation. |
+| Professeur | Gérer son espace, choisir une matière dans la liste proposée, répondre aux demandes de séance et déposer une ressource pédagogique au format PDF. |
+| Élève | Consulter les ressources approuvées. |
+| Administrateur | Gérer les comptes et examiner les demandes de validation des professeurs et des ressources. |
+
+Un parcours représentatif commence par la recherche d'un professeur depuis la page d'accueil. Un parent peut gérer le profil de son enfant puis proposer une date et une heure à un professeur approuvé. Le professeur accepte ou refuse la demande; le parent reçoit une notification de sa réponse. Après acceptation, le parent et le professeur concernés peuvent échanger dans une conversation liée à la séance et reçoivent une notification à chaque nouveau message. Les coordonnées personnelles ne sont pas affichées. Un professeur peut aussi déposer un PDF, qui reste privé et en attente de validation; l'administrateur peut l'approuver ou le refuser.
+
+L'application est réalisée en PHP natif avec une organisation inspirée du modèle MVC : le routeur reçoit les requêtes, les contrôleurs coordonnent les actions, les modèles accèdent à la base MySQL/MariaDB et les vues produisent les pages. PDO assure l'accès à la base. La relation enfant-parent est conservée en base et vérifiée côté serveur afin qu'un parent ne puisse gérer que ses propres enfants. Les rôles limitent l'accès aux actions, les formulaires sensibles utilisent des jetons CSRF, et les PDF sont vérifiés puis stockés hors de l'accès web direct avant d'être servis par une route contrôlée.
+
+Pour présenter le parcours de bout en bout, préparer des comptes de démonstration pour les rôles nécessaires, un profil professeur visible sur la page d'accueil et un petit PDF de test (10 Mo maximum). Utiliser des données fictives. Après une installation neuve, aucun compte ni jeu de données de démonstration n'est fourni; la carte et les services externes nécessitent également une connexion Internet.
+
+La migration de base de données permet d'ajouter les champs et relations nécessaires à une base déjà existante. Les enfants historiques sans parent connu restent à associer manuellement : l'application ne choisit pas un parent au hasard. La version actuelle met l'accent sur la recherche de professeurs, les espaces par rôle et les ressources; la gestion complète des séances et demandes de cours reste une évolution possible.
 
 ## Technologies et framework
 
@@ -28,44 +48,40 @@ La carte repose sur **Leaflet** et les tuiles cartographiques d'**OpenStreetMap*
 - **Leaflet** pour l'affichage cartographique ;
 - **XAMPP** peut être utilisé pour exécuter le projet en local sous Windows.
 
-L'arborescence est organisée selon une approche **inspirée du modèle MVC**, mais l'application n'applique pas encore une séparation stricte entre les trois couches. En particulier, le modèle `model/model.php` est vide et la requête SQL de la page d'accueil est actuellement exécutée directement dans son contrôleur.
+L'arborescence suit une approche **inspirée du modèle MVC**, sans séparation stricte dans tous les modules. Par exemple, la requête SQL de la page d'accueil est encore exécutée directement dans son contrôleur; le module de ressources utilise un modèle dédié.
 
 ## Architecture du projet
 
 ```text
-controller/       Contrôleurs regroupés par fonctionnalité
-model/            Couche d'accès aux données (à compléter)
-private/          Connexion à la base et script SQL
+controllers/      Contrôleurs regroupés par fonctionnalité
+models/           Accès aux données
+private/          Connexion, schéma, migrations et fichiers protégés
 public/           Point d'entrée web de l'application
-view/             Vues PHP et feuille de style
+views/            Vues PHP et feuille de style
 ```
 
 ### Rôle des fichiers principaux
 
-- `public/index.php` : point d'entrée de l'application. Il affiche la page d'accueil par défaut ou la vue d'inscription lorsque `page=inscription` est demandé.
-- `controller/accueil/accueil.php` : ouvre la connexion PDO, récupère les professeurs en base et transmet le résultat à la vue.
-- `view/accueil/accueil.php` : affiche les filtres, la carte et les profils. Le JavaScript de cette page met à jour les résultats et les marqueurs.
-- `view/style.css` : contient les styles de la page d'accueil et les règles générales de présentation.
+- `public/index.php` : point d'entrée et routeur de l'application.
+- `controllers/accueil/accueil.php` : récupère les profils de professeurs approuvés.
+- `views/accueil/accueil.php` : affiche les filtres, la carte et les profils.
+- `models/RessourceModel.php` : lit et enregistre les ressources et leurs validations.
+- `models/SeanceModel.php` et `models/NotificationModel.php` : gèrent les séances, les messages et les notifications associées.
+- `views/style.css` : styles de l'application.
 - `private/bdd.php` : configure et retourne la connexion PDO.
 - `private/script.sql` : crée la base `proxiprof` et ses tables.
 
 ### Parcours d'une requête
 
 ```text
-Navigateur
-    → public/index.php
-        ├─ page=accueil (par défaut)
-        │   → contrôleur d'accueil → connexion PDO / base MySQL
-        │   → vue d'accueil
-        └─ page=inscription
-            → vue d'inscription
+Navigateur → public/index.php → contrôleur/modèle → vue
 ```
 
 Dans une architecture MVC plus complète, le contrôleur déléguerait les requêtes SQL à des fonctions du modèle, puis transmettrait les données à la vue. C'est une évolution possible du projet.
 
 ### Modules prévus dans l'arborescence
 
-Les dossiers des contrôleurs et des vues prévoient notamment des modules pour les élèves, les parents, les professeurs, les inscriptions et l'authentification. Leur présence dans l'arborescence ne signifie pas que ces fonctionnalités sont déjà opérationnelles.
+Les routes d'administration et les pages par rôle sont protégées par le routeur. Les dépôts de ressources sont stockés sous `private/uploads/ressources` et ne sont servis qu'à travers le contrôleur de téléchargement.
 
 ## Base de données
 
@@ -75,7 +91,8 @@ La base `proxiprof`, définie dans `private/script.sql`, contient notamment :
 - `Professeur`, `Enfant` et `Parent` : informations propres à chaque type de compte ;
 - `Matiere` et `Enseigner` : matières et association entre matières et professeurs ;
 - `Disponibilite` : disponibilités des professeurs ;
-- `Seance` et `Collaborer` : séances et relations entre élèves et professeurs ;
+- `Seance`, `message_seance` et `notification` : demandes de séance, leurs réponses, conversations privées et notifications ;
+- `Collaborer` : relations entre élèves et professeurs ;
 - `Ressource`, `Acceder` et `identification_matiere` : ressources pédagogiques et leurs associations ;
 - `Avis` et `recevoir` : avis et association au professeur concerné.
 
@@ -102,6 +119,8 @@ Plusieurs tables utilisent des clés étrangères pour relier ces données aux u
 
    Les valeurs peuvent être remplacées par les variables d'environnement `DB_HOST`, `DB_NAME`, `DB_USER` et `DB_PASSWORD`.
 
+   Les professeurs renseignent un code postal à l'inscription; un professeur déjà inscrit peut le mettre à jour depuis son espace. Le site géocode uniquement ce code postal pour afficher un repère approximatif. Par défaut, la recherche utilise le service Nominatim d'OpenStreetMap. `GEOCODER_URL` permet de configurer un endpoint compatible et `GEOCODER_USER_AGENT` d'identifier l'application auprès du fournisseur. Les résultats sont mis en cache et les requêtes vers le service public sont limitées à une par seconde. Pour un déploiement à plus grande échelle, utiliser un fournisseur adapté et respecter sa politique d'utilisation ([politique Nominatim](https://operations.osmfoundation.org/policies/nominatim/)).
+
 5. Accéder au projet depuis le navigateur, par exemple :
 
    ```text
@@ -110,6 +129,10 @@ Plusieurs tables utilisent des clés étrangères pour relier ces données aux u
 
    Adapter l'URL si le dossier du projet porte un autre nom ou est placé ailleurs dans `htdocs`.
 
+Pour une base existante, sauvegarder la base puis exécuter dans l'ordre `private/migrations/2026_12_06_child_resource_workflow.sql`, `private/migrations/2026_12_06_session_booking_messaging.sql` et `private/migrations/2026_12_06_notifications_and_subject_catalog.sql`. La première migration ajoute les colonnes de localisation professeur et la table de cache des codes postaux. Les enfants historiques sans parent associé ne peuvent pas être liés automatiquement : le script les laisse sans association et indique leur nombre. Associer ces lignes à leur parent avant de relancer le script pour imposer la contrainte `NOT NULL`. La deuxième prépare la table `Seance` (identifiant automatique et dates avec heure) puis crée la table des messages. La dernière ajoute les notifications et les matières proposées à l'inscription. Le script de création `private/script.sql` inclut ces éléments pour une nouvelle installation.
+
+Le compte Apache doit pouvoir écrire dans `private/uploads/ressources`. Les dépôts acceptent les fichiers PDF jusqu'à 10 Mo; ajuster `upload_max_filesize` et `post_max_size` dans `php.ini` si nécessaire.
+
 Il faut accéder au projet par Apache via `public/`, et non ouvrir directement un fichier PHP ou HTML depuis l'explorateur de fichiers. `public/index.php` constitue le point d'entrée et charge les vues ainsi que la feuille de style.
 
 ## Sécurité et limites actuelles
@@ -117,14 +140,18 @@ Il faut accéder au projet par Apache via `public/`, et non ouvrir directement u
 - La connexion à la base utilise PDO et active les exceptions en cas d'erreur.
 - La vue d'accueil échappe les valeurs affichées en HTML.
 - Les fichiers de connexion sont rangés dans `private/`. Avec la configuration XAMPP classique, où `htdocs` reste la racine web, ce dossier peut néanmoins être adressé par une URL : pour un déploiement, il faut configurer la racine web sur `public/` ou interdire explicitement l'accès HTTP à `private/`.
-- Le formulaire d'inscription est affiché, mais sa soumission n'enregistre pas encore de compte. L'authentification, les autorisations par rôle et les opérations de gestion restent à implémenter.
+- Les formulaires de modification, de suppression, de déconnexion et de modération utilisent des jetons CSRF.
+- Les demandes de séance vérifient côté serveur que l'enfant appartient au parent connecté et que le professeur est approuvé. Seul le professeur destinataire peut répondre; les créneaux déjà acceptés ne peuvent pas se chevaucher pour le même professeur ou le même enfant.
+- Les conversations sont limitées aux deux participants d'une séance acceptée. Les adresses électroniques et numéros de téléphone ne sont pas révélés par cette fonction.
+- Les notifications ne sont visibles que par leur destinataire et sont marquées comme lues par une action protégée par jeton CSRF.
+- Les matières choisies à l'inscription doivent exister dans le catalogue `Matiere`; les options initiales sont définies dans le script SQL et sa migration.
+- Les ressources ne sont visibles aux élèves, parents et visiteurs qu'après approbation par un administrateur.
+- Les fichiers déposés sont placés dans un répertoire protégé par `.htaccess` et ne doivent pas être exposés directement par le serveur web.
 - Les identifiants par défaut de XAMPP sont destinés au développement local ; ils ne doivent pas être conservés pour une mise en production.
 - Google Fonts, Leaflet et les tuiles OpenStreetMap sont chargés depuis des services externes : leur affichage nécessite une connexion Internet.
 
 ## Pistes d'évolution
 
-1. Déplacer les requêtes SQL dans `model/model.php` et faire appeler ce modèle par les contrôleurs.
-2. Mettre en place l'authentification, la gestion des sessions et les droits associés aux rôles.
-3. Développer et tester les opérations de création, consultation, modification et suppression des élèves, parents et professeurs.
-4. Compléter la gestion des inscriptions, des séances et des ressources pédagogiques.
-5. Ajouter des données de test et des tests automatisés.
+1. Ajouter des tests automatisés pour les parcours par rôle et les migrations.
+2. Ajouter une notification au professeur lors d'une nouvelle demande de séance.
+3. Configurer la racine web directement sur `public/` pour les déploiements.

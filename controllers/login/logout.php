@@ -9,6 +9,7 @@ if (session_status() === PHP_SESSION_NONE) {
 if (
     ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
     || ($_POST['action'] ?? '') !== 'deconnexion'
+    || !isValidCsrfToken($_POST['csrf_token'] ?? null)
 ) {
     header('Location: index.php?page=accueil');
     exit;

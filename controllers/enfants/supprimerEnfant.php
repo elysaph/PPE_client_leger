@@ -12,8 +12,19 @@ if ($idParent === false || $idParent <= 0) {
 }
 
 require_once __DIR__ . '/EnfantController.php';
-$bdd = require dirname(__DIR__, 2) . '/private/bdd.php';
-$enfantController = new EnfantController($bdd);
+try {
+    $enfantController = new EnfantController(
+        require dirname(__DIR__, 2) . '/private/bdd.php'
+    );
+} catch (PDOException $exception) {
+    error_log(sprintf(
+        'Erreur de base de données lors du chargement du profil enfant à supprimer (SQLSTATE %s, code pilote %s).',
+        $exception->getCode(),
+        $exception->errorInfo[1] ?? 'inconnu'
+    ));
+    header('Location: index.php?page=enfants&erreur=base_indisponible');
+    exit;
+}
 
 $methode = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $idEnfantBrut = $methode === 'POST'
@@ -26,20 +37,27 @@ if ($idEnfant === false || $idEnfant <= 0) {
     exit;
 }
 
-$enfant = $enfantController->rechercherEnfantPourParent($idEnfant, $idParent);
+try {
+    $enfant = $enfantController->rechercherEnfantPourParent($idEnfant, $idParent);
+} catch (PDOException $exception) {
+    error_log(sprintf(
+        'Erreur de base de données lors de la recherche d’un enfant à supprimer (SQLSTATE %s, code pilote %s).',
+        $exception->getCode(),
+        $exception->errorInfo[1] ?? 'inconnu'
+    ));
+    header('Location: index.php?page=enfants&erreur=base_indisponible');
+    exit;
+}
 if ($enfant === null) {
     header('Location: index.php?page=enfants&erreur=enfant_introuvable');
     exit;
 }
 
-if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-$csrfToken = $_SESSION['csrf_token'];
+$csrfToken = csrfToken();
 
 if ($methode === 'POST') {
     $tokenSoumis = $_POST['csrf_token'] ?? null;
-    if (!is_string($tokenSoumis) || !hash_equals($csrfToken, $tokenSoumis)) {
+    if (!isValidCsrfToken($tokenSoumis)) {
         header('Location: index.php?page=enfants&erreur=formulaire_expire');
         exit;
     }

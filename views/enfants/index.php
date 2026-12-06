@@ -7,6 +7,10 @@ $echapper = static function ($valeur): string {
 <main class="pp-container">
     <h1>Mes enfants</h1>
 
+    <?php if (isset($erreurEnfants)): ?>
+        <p role="alert"><?= $echapper($erreurEnfants) ?></p>
+    <?php endif; ?>
+
     <?php if (($_GET['ajout'] ?? null) === 'ok'): ?>
         <p role="status">Le compte enfant a été créé et associé à votre compte.</p>
     <?php elseif (($_GET['suppression'] ?? null) === 'ok'): ?>
@@ -21,6 +25,8 @@ $echapper = static function ($valeur): string {
         <p role="alert">Cet enfant est lié à des séances ou à d’autres données. Supprimez d’abord ces liens.</p>
     <?php elseif (($_GET['erreur'] ?? null) === 'suppression_echec'): ?>
         <p role="alert">La suppression n’a pas pu être effectuée. Aucune donnée n’a été supprimée.</p>
+    <?php elseif (($_GET['erreur'] ?? null) === 'base_indisponible'): ?>
+        <p role="alert">Les données sont temporairement indisponibles. Vérifiez la connexion à la base puis réessayez.</p>
     <?php endif; ?>
 
     <p>

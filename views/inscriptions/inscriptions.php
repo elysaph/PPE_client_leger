@@ -4,6 +4,8 @@
 
         <?php if (isset($erreurInscription)): ?>
             <p role="alert"><?php echo htmlspecialchars($erreurInscription, ENT_QUOTES, 'UTF-8'); ?></p>
+        <?php elseif (isset($erreurMatieres)): ?>
+            <p role="alert"><?php echo htmlspecialchars($erreurMatieres, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php elseif (($_GET['inscription'] ?? '') === 'ok'): ?>
             <p role="status">Ton compte a été créé avec succès.</p>
         <?php endif; ?>
@@ -55,12 +57,21 @@
 
         <div id="champs-professeur" class="role-fields" aria-hidden="true">
             <div class="form-group">
-                <label for="adresse">Adresse</label>
-                <input id="adresse" type="text" name="adresse" class="form-control" disabled required>
+                <label for="code_postal">Code postal</label>
+                <input id="code_postal" type="text" name="code_postal" inputmode="numeric" autocomplete="postal-code"
+                    maxlength="5" pattern="[0-9]{5}" class="form-control" disabled required>
+                <small>Après validation de votre profil, la carte affichera une position approximative par code postal. Seul ce code sera transmis au service de géolocalisation.</small>
             </div>
             <div class="form-group">
                 <label for="matiere">Matière enseignée</label>
-                <input id="matiere" type="text" name="matiere" class="form-control" disabled required>
+                <select id="matiere" name="matiere" class="form-control" disabled required>
+                    <option value="">-- Choisissez une matière --</option>
+                    <?php foreach (($matieresInscription ?? []) as $matiere): ?>
+                        <option value="<?= htmlspecialchars((string) $matiere, ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars((string) $matiere, ENT_QUOTES, 'UTF-8') ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
             </div>
             <div class="form-group">
                 <label for="tarif">Tarif horaire (€)</label>
@@ -92,8 +103,8 @@
                 const active = roleSelect.value === role;
                 section.classList.toggle('is-visible', active);
                 section.setAttribute('aria-hidden', String(!active));
-                section.querySelectorAll('input').forEach((input) => {
-                    input.disabled = !active;
+                section.querySelectorAll('input, select, textarea').forEach((field) => {
+                    field.disabled = !active;
                 });
             });
         };

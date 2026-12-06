@@ -17,7 +17,6 @@ foreach ($tutorSource as $tutor) {
         'firstName' => trim((string) ($tutor['prenom'] ?? $tutor['first_name'] ?? '')),
         'lastName' => trim((string) ($tutor['nom'] ?? $tutor['last_name'] ?? '')),
         'subject' => trim((string) ($tutor['matiere'] ?? $tutor['subject'] ?? $tutor['specialite_nom'] ?? '')),
-        'address' => trim((string) ($tutor['adresse'] ?? $tutor['address'] ?? '')),
         'postalCode' => trim((string) ($tutor['code_postal'] ?? $tutor['postal_code'] ?? $tutor['postcode'] ?? '')),
         'price' => trim((string) ($tutor['tarif'] ?? $tutor['price'] ?? '')),
         'latitude' => is_numeric($latitude) ? (float) $latitude : null,
@@ -102,14 +101,17 @@ natcasesort($subjects);
                     >
                         <span class="pp-subject"><?php echo $escape($tutor['subject'] !== '' ? $tutor['subject'] : 'Matière à préciser'); ?></span>
                         <h3><?php echo $escape(trim($tutor['firstName'] . ' ' . $tutor['lastName']) ?: 'Professeur particulier'); ?></h3>
-                        <?php if ($tutor['address'] !== '' || $tutor['postalCode'] !== ''): ?>
-                            <p><?php echo $escape(trim($tutor['address'] . ' ' . $tutor['postalCode'])); ?></p>
+                        <?php if ($tutor['postalCode'] !== ''): ?>
+                            <p>Secteur : <?php echo $escape($tutor['postalCode']); ?></p>
                         <?php endif; ?>
                         <?php if ($tutor['price'] !== ''): ?>
                             <p><?php echo $escape($tutor['price']); ?> € / heure</p>
                         <?php endif; ?>
                         <?php if (!$coordinatesAvailable): ?>
-                            <p>Localisation précise à confirmer</p>
+                            <p>Position approximative à confirmer</p>
+                        <?php endif; ?>
+                        <?php if (($_SESSION['role'] ?? null) === 'parent'): ?>
+                            <a class="btn inscription-btn" href="index.php?page=demander-seance&amp;id=<?= $tutor['id'] ?>">Demander une séance</a>
                         <?php endif; ?>
                     </article>
                 <?php endforeach; ?>
@@ -191,9 +193,7 @@ natcasesort($subjects);
                 const details = [
                     `<strong>${escapeHtml(name)}</strong>`,
                     escapeHtml(tutor.subject || 'Matière à préciser'),
-                    tutor.address || tutor.postalCode
-                        ? escapeHtml([tutor.address, tutor.postalCode].filter(Boolean).join(' '))
-                        : '',
+                    tutor.postalCode ? `Secteur : ${escapeHtml(tutor.postalCode)}` : '',
                     tutor.price ? `${escapeHtml(tutor.price)} € / heure` : ''
                 ].filter(Boolean).join('<br>');
                 marker.bindPopup(details);
