@@ -96,7 +96,7 @@ textarea {
     margin: 4px 0 0;
 }
 
-.profile-dashboard__section-heading > p {
+.profile-dashboard__section-heading>p {
     margin: 0 0 3px;
     color: var(--muted);
 }
@@ -1079,7 +1079,7 @@ textarea {
 }
 
 .conversation-panel__heading p,
-.notification-page__heading > p:last-child {
+.notification-page__heading>p:last-child {
     color: var(--muted);
 }
 
@@ -1135,7 +1135,7 @@ textarea {
     margin: 0 0 6px;
 }
 
-.notification-page__heading > p:last-child {
+.notification-page__heading>p:last-child {
     margin: 0;
 }
 
