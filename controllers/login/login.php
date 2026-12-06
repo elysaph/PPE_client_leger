@@ -32,7 +32,7 @@ if (
     exit;
 }
 
-require_once dirname(__DIR__, 2) . '/model/UtilisateurModel.php';
+require_once dirname(__DIR__, 2) . '/models/UtilisateurModel.php';
 
 try {
     $bdd = require dirname(__DIR__, 2) . '/private/bdd.php';

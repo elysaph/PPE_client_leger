@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once dirname(__DIR__, 2) . '/model/UtilisateurModel.php';
+require_once dirname(__DIR__, 2) . '/models/UtilisateurModel.php';
 
 class InscriptionController
 {

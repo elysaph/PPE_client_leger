@@ -14,20 +14,24 @@ class UtilisateurModel
      */
     public function ajouterUtilisateur(string $prenom, string $nom, string $mail, string $mdp, string $role, array $donneesSpecifiques
     ): int {
+        if (!in_array($role, ['parent', 'professeur'], true)) {
+            throw new InvalidArgumentException('Le rôle utilisateur est invalide.');
+        }
+
         if ($role === 'parent') {
-            $profession = $donneesSpecifiques['profession'];
+            $profession = $donneesSpecifiques['profession'] ?? null;
         } else {
-            $adresse = $donneesSpecifiques['adresse'];
-            $matiere = $donneesSpecifiques['matiere'];
-            $tarif = $donneesSpecifiques['tarif'];
+            $adresse = $donneesSpecifiques['adresse'] ?? null;
+            $matiere = $donneesSpecifiques['matiere'] ?? null;
+            $tarif = $donneesSpecifiques['tarif'] ?? null;
         }
 
         $this->bdd->beginTransaction();
 
         try {
             $requete = $this->bdd->prepare(
-                'INSERT INTO utilisateur (enum_role, nom, prenom, mail, mdp)
-                 VALUES (:enum_role, :nom, :prenom, :mail, :mdp)'
+                'INSERT INTO utilisateur (enum_role, nom, prenom, mail, mdp, statut)
+                 VALUES (:enum_role, :nom, :prenom, :mail, :mdp, :statut)'
             );
             $requete->execute([
                 'enum_role' => $role,
@@ -35,6 +39,7 @@ class UtilisateurModel
                 'prenom' => $prenom,
                 'mail' => $mail,
                 'mdp' => password_hash($mdp, PASSWORD_DEFAULT),
+                'statut' => 'actif',
             ]);
 
             $idUtilisateur = (int) $this->bdd->lastInsertId();
@@ -49,14 +54,42 @@ class UtilisateurModel
                 ]);
             } else {
                 $requeteProfesseur = $this->bdd->prepare(
-                    'INSERT INTO Professeur (id_utilisateur, adresse, matiere, tarif)
-                     VALUES (:id, :adresse, :matiere, :tarif)'
+                    'INSERT INTO Professeur
+                        (id_utilisateur, adresse, tarif, statut_validation)
+                     VALUES
+                        (:id, :adresse, :tarif, :statut_validation)'
                 );
                 $requeteProfesseur->execute([
                     'id' => $idUtilisateur,
                     'adresse' => $adresse,
-                    'matiere' => $matiere,
                     'tarif' => $tarif,
+                    'statut_validation' => 'en_attente',
+                ]);
+
+                $requeteMatiere = $this->bdd->prepare(
+                    'SELECT id_matiere
+                     FROM Matiere
+                     WHERE libelle = :libelle
+                     LIMIT 1'
+                );
+                $requeteMatiere->execute(['libelle' => $matiere]);
+                $idMatiere = $requeteMatiere->fetchColumn();
+
+                if ($idMatiere === false) {
+                    $requeteMatiere = $this->bdd->prepare(
+                        'INSERT INTO Matiere (libelle) VALUES (:libelle)'
+                    );
+                    $requeteMatiere->execute(['libelle' => $matiere]);
+                    $idMatiere = $this->bdd->lastInsertId();
+                }
+
+                $requeteEnseigner = $this->bdd->prepare(
+                    'INSERT INTO Enseigner (id_utilisateur, id_matiere)
+                     VALUES (:id_utilisateur, :id_matiere)'
+                );
+                $requeteEnseigner->execute([
+                    'id_utilisateur' => $idUtilisateur,
+                    'id_matiere' => $idMatiere,
                 ]);
             }
 

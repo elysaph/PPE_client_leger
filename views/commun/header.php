@@ -12,7 +12,7 @@ $documentTitle = isset($pageTitle) && is_string($pageTitle) ? $pageTitle : 'Prox
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../view/style.css">
+    <link rel="stylesheet" href="../views/style.css?v=<?= filemtime(__DIR__ . '/../style.css') ?>">
 </head>
 
 <body>
@@ -20,6 +20,9 @@ $documentTitle = isset($pageTitle) && is_string($pageTitle) ? $pageTitle : 'Prox
         <a class="pp-brand" href="index.php?page=accueil" aria-label="ProxiProf, accueil">Proxi<span>Prof</span></a>
         <nav class="pp-nav" aria-label="Navigation principale">
             <a class="pp-header-link" href="index.php?page=ressources">Ressources</a>
+            <?php if (($_SESSION['role'] ?? null) === 'parent'): ?>
+                <a class="pp-header-link" href="index.php?page=enfants">Mes enfants</a>
+            <?php endif; ?>
             <a class="pp-header-link" href="index.php?page=connexion">Connexion</a>
             <a class="pp-header-cta" href="index.php?page=inscription">Inscription</a>
         </nav>
